@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0088cc">
+  <title>سهامداران متانت | گفتگو</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%230088cc'/%3E%3Cpath d='M30 35 L70 35 L70 50 L40 50 L40 65 L70 65' stroke='white' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+</head>
+<body>
+  <div class="app-container">
+    <!-- نوار کناری -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <h2>سهامداران متانت</h2>
+        <div class="sidebar-actions">
+          <button class="icon-btn" id="newChatBtn" title="گفتگوی جدید">✏️</button>
+          <button class="icon-btn" id="settingsBtn" title="تنظیمات">⚙️</button>
+        </div>
+      </div>
+
+      <div class="search-box">
+        <input type="text" id="searchInput" class="search-input" placeholder="🔍 جستجوی گفتگو یا کاربر...">
+      </div>
+
+      <div class="chats-list" id="chatsList">
+        <div class="empty-state">
+          <div class="empty-state-icon">💬</div>
+          <h3>گفتگویی ندارید</h3>
+          <p>برای شروع، روی دکمه ✏️ بزنید تا با دوستان خود گفتگو کنید یا یک گروه جدید بسازید.</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- پنل گفتگو -->
+    <main class="chat-panel" id="chatPanel">
+      <!-- صفحه خوش‌آمدگویی -->
+      <div class="welcome-screen" id="welcomeScreen">
+        <div class="welcome-content">
+          <div class="welcome-logo">📨</div>
+          <h1 class="welcome-title">به سهامداران متانت خوش آمدید</h1>
+          <p class="welcome-text">
+            یک گفتگو از لیست سمت راست انتخاب کنید یا برای شروع، روی دکمه ایجاد گفتگوی جدید بزنید.
+            <br><br>
+            پیام‌رسان سهامداران متانت، سریع، امن و ساده است.
+          </p>
+        </div>
+      </div>
+
+      <!-- صفحه گفتگوی فعال -->
+      <div id="activeChat" style="display: none; flex: 1; flex-direction: column; height: 100%;">
+        <div class="chat-header">
+          <button class="icon-btn back-btn" id="backBtn">➡️</button>
+          <div class="chat-avatar" id="chatHeaderAvatar">?</div>
+          <div class="chat-header-info" id="chatHeaderInfo">
+            <div class="chat-name" id="chatHeaderName">انتخاب گفتگو</div>
+            <div class="chat-status" id="chatHeaderStatus">...</div>
+          </div>
+          <button class="icon-btn" id="chatMenuBtn" title="منو">⋮</button>
+        </div>
+
+        <div class="messages-area" id="messagesArea">
+          <div class="messages-list" id="messagesList"></div>
+        </div>
+
+        <div id="replyPreview" class="reply-preview" style="display: none; margin: 0 16px;">
+          <div class="reply-preview-info">
+            <div class="reply-preview-name" id="replyName">پاسخ به...</div>
+            <div class="reply-preview-text" id="replyText"></div>
+          </div>
+          <button class="icon-btn" id="cancelReplyBtn">✕</button>
+        </div>
+
+        <div class="message-input-area">
+          <div class="input-actions">
+            <button class="icon-btn" id="attachBtn" title="پیوست فایل">📎</button>
+            <input type="file" id="fileInput" class="file-input" accept="image/*">
+          </div>
+          <div class="input-wrapper">
+            <textarea id="messageInput" class="message-input" placeholder="پیام خود را بنویسید..." rows="1"></textarea>
+            <button class="icon-btn" id="emojiBtn" title="شکلک">😊</button>
+          </div>
+          <button class="send-btn" id="sendBtn" disabled title="ارسال">➤</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- مودال گفتگوی جدید -->
+  <div class="modal-overlay" id="newChatModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">گفتگوی جدید</div>
+        <button class="icon-btn" data-close-modal="newChatModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>جستجوی کاربران</label>
+          <input type="text" id="userSearchInput" class="form-input" placeholder="نام، نام کاربری یا شماره تلفن...">
+        </div>
+        <div id="userSearchResults" style="margin-top: 16px; max-height: 300px; overflow-y: auto;"></div>
+
+        <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border);">
+          <button class="btn btn-secondary btn-block" id="createGroupBtn">👥 ساخت گروه جدید</button>
+          <button class="btn btn-secondary btn-block" id="createChannelBtn" style="margin-top: 8px;">📢 ساخت کانال جدید</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- مودال ساخت گروه -->
+  <div class="modal-overlay" id="createGroupModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">ساخت گروه جدید</div>
+        <button class="icon-btn" data-close-modal="createGroupModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>نام گروه</label>
+          <input type="text" id="groupNameInput" class="form-input" placeholder="نام گروه را وارد کنید" maxlength="100">
+        </div>
+        <div class="form-group">
+          <label>توضیحات (اختیاری)</label>
+          <textarea id="groupDescInput" class="form-input" placeholder="توضیحات گروه..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>افزودن اعضا</label>
+          <input type="text" id="groupMemberSearch" class="form-input" placeholder="جستجوی کاربران...">
+          <div id="groupMemberSearchResults" style="margin-top: 8px; max-height: 200px; overflow-y: auto;"></div>
+          <div id="selectedMembers" style="margin-top: 12px; display: flex; flex-wrap: wrap; gap: 6px;"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close-modal="createGroupModal">انصراف</button>
+        <button class="btn btn-primary" id="submitGroupBtn">ساخت گروه</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- مودال ساخت کانال -->
+  <div class="modal-overlay" id="createChannelModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">ساخت کانال جدید</div>
+        <button class="icon-btn" data-close-modal="createChannelModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>نام کانال</label>
+          <input type="text" id="channelNameInput" class="form-input" placeholder="نام کانال را وارد کنید" maxlength="100">
+        </div>
+        <div class="form-group">
+          <label>توضیحات (اختیاری)</label>
+          <textarea id="channelDescInput" class="form-input" placeholder="توضیحات کانال..."></textarea>
+        </div>
+        <div class="form-group">
+          <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+            <input type="checkbox" id="channelPublicCheck">
+            <span>کانال عمومی</span>
+          </label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close-modal="createChannelModal">انصراف</button>
+        <button class="btn btn-primary" id="submitChannelBtn">ساخت کانال</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- مودال اطلاعات گفتگو -->
+  <div class="modal-overlay" id="chatInfoModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">اطلاعات گفتگو</div>
+        <button class="icon-btn" data-close-modal="chatInfoModal">✕</button>
+      </div>
+      <div class="modal-body" id="chatInfoBody">
+        <!-- محتوا با JS پر می‌شود -->
+      </div>
+    </div>
+  </div>
+
+  <!-- منوی کشویی گفتگو -->
+  <div class="dropdown-menu" id="chatDropdown">
+    <div class="dropdown-item" data-action="info">ℹ️ اطلاعات</div>
+    <div class="dropdown-item" data-action="clear">🧹 پاک کردن گفتگو</div>
+    <div class="dropdown-item" data-action="search">🔍 جستجو در پیام‌ها</div>
+    <div class="dropdown-item" data-action="mute">🔕 بی‌صدا کردن</div>
+    <div class="dropdown-item danger" data-action="leave">🚪 خروج از گفتگو</div>
+  </div>
+
+  <!-- پنل جستجوی پیام‌ها -->
+  <div class="modal-overlay" id="searchInChatModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">جستجو در پیام‌ها</div>
+        <button class="icon-btn" data-close-modal="searchInChatModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="text" id="searchInChatInput" class="form-input" placeholder="کلمه کلیدی...">
+        <div id="searchInChatResults" style="margin-top: 16px; max-height: 400px; overflow-y: auto;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- پنل تنظیمات -->
+  <div class="modal-overlay" id="settingsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">تنظیمات</div>
+        <button class="icon-btn" data-close-modal="settingsModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="profile-header">
+          <div class="profile-avatar" id="settingsAvatar">?</div>
+          <div class="profile-name" id="settingsName">...</div>
+          <div class="profile-username" id="settingsUsername">@...</div>
+          <div class="profile-bio" id="settingsBio">...</div>
+        </div>
+
+        <button class="btn btn-secondary btn-block" id="editProfileBtn">✏️ ویرایش پروفایل</button>
+
+        <div class="settings-section" style="margin-top: 24px;">
+          <div class="settings-title">عمومی</div>
+          <div class="settings-item" data-settings="theme">
+            <div class="settings-icon">🎨</div>
+            <div class="settings-info">
+              <div class="settings-label">تم</div>
+              <div class="settings-value">تم تیره</div>
+            </div>
+          </div>
+          <div class="settings-item" data-settings="language">
+            <div class="settings-icon">🌐</div>
+            <div class="settings-info">
+              <div class="settings-label">زبان</div>
+              <div class="settings-value">فارسی</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-title">حریم خصوصی</div>
+          <div class="settings-item" data-settings="blocked">
+            <div class="settings-icon">🚫</div>
+            <div class="settings-info">
+              <div class="settings-label">کاربران مسدود شده</div>
+              <div class="settings-value">مدیریت لیست سیاه</div>
+            </div>
+          </div>
+          <div class="settings-item" data-settings="privacy">
+            <div class="settings-icon">🔒</div>
+            <div class="settings-info">
+              <div class="settings-label">تنظیمات حریم خصوصی</div>
+              <div class="settings-value">مدیریت دسترسی‌ها</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-title">حساب</div>
+          <div class="settings-item" data-settings="about">
+            <div class="settings-icon">ℹ️</div>
+            <div class="settings-info">
+              <div class="settings-label">درباره سهامداران متانت</div>
+              <div class="settings-value">نسخه ۱.۰.۰</div>
+            </div>
+          </div>
+          <div class="settings-item danger" id="logoutBtn" style="background: rgba(229, 57, 53, 0.1);">
+            <div class="settings-icon" style="background: rgba(229, 57, 53, 0.2);">🚪</div>
+            <div class="settings-info">
+              <div class="settings-label" style="color: #ff8a80;">خروج از حساب</div>
+              <div class="settings-value">پایان نشست فعلی</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- مودال ویرایش پروفایل -->
+  <div class="modal-overlay" id="editProfileModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">ویرایش پروفایل</div>
+        <button class="icon-btn" data-close-modal="editProfileModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>نام نمایشی</label>
+          <input type="text" id="editDisplayName" class="form-input" maxlength="50">
+        </div>
+        <div class="form-group">
+          <label>بیو</label>
+          <textarea id="editBio" class="form-input" maxlength="200" placeholder="یک توضیح کوتاه درباره خودتان بنویسید..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close-modal="editProfileModal">انصراف</button>
+        <button class="btn btn-primary" id="saveProfileBtn">ذخیره</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- مودال تأیید -->
+  <div class="modal-overlay" id="confirmModal">
+    <div class="modal" style="max-width: 380px;">
+      <div class="modal-header">
+        <div class="modal-title" id="confirmTitle">تأیید</div>
+      </div>
+      <div class="modal-body">
+        <p id="confirmMessage" style="line-height: 1.7;">آیا مطمئن هستید؟</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="confirmCancel">انصراف</button>
+        <button class="btn btn-danger" id="confirmOk">تأیید</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
